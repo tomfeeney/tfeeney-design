@@ -5,3 +5,18 @@ Thumbs.db
 sandbox/ebay-hub/.git/
 # Uncomment to keep resume, cover letter and decks out of the repo:
 # docs/
+
+# Private login notes
+Audi-login-info.docx
+
+# Temporary helper
+whereami.php
+
+# Audi password file (upload above htdocs only)
+audi.htpasswd
+
+# Unused media kept for review
+_unused-media/
+
+# Screenshot helper for the SignalForge page (not part of the site)
+sandbox/signalforge/_capture/

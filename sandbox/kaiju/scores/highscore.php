@@ -72,7 +72,38 @@ function write_scores(string $file, array $scores, int $maxScores): bool {
 $scores = read_scores($file, $maxScores);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $payload = json_decode((string)file_get_contents('php://input'), true);
+    // --- Abuse protection: body size + per-visitor rate limit ---
+    $rawBody = (string)file_get_contents('php://input', false, null, 0, 2048);
+    $rateFile = sys_get_temp_dir() . '/kaiju-score-submit-rate.json';
+    $ipKey = hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? ''));
+    $now = time();
+    $fh = fopen($rateFile, 'c+');
+    if ($fh !== false && flock($fh, LOCK_EX)) {
+        $rates = json_decode((string)stream_get_contents($fh), true) ?: [];
+        foreach ($rates as $k => $times) {
+            $rates[$k] = array_values(array_filter((array)$times, fn($t) => is_int($t) && $t > $now - 3600));
+            if (!$rates[$k]) unset($rates[$k]);
+        }
+        $mine = $rates[$ipKey] ?? [];
+        $tooFast = $mine && ($now - max($mine)) < 15;   // one submit per 15 s
+        $tooMany = count($mine) >= 20;                   // 20 submits per hour
+        if (!$tooFast && !$tooMany) {
+            $mine[] = $now;
+            $rates[$ipKey] = $mine;
+            ftruncate($fh, 0);
+            rewind($fh);
+            fwrite($fh, json_encode($rates));
+        }
+        flock($fh, LOCK_UN);
+        fclose($fh);
+        if ($tooFast || $tooMany) {
+            http_response_code(429);
+            echo json_encode(['ok' => false, 'error' => 'Too many score submissions. Try again later.']);
+            exit;
+        }
+    }
+
+    $payload = json_decode($rawBody, true);
     if (!is_array($payload)) $payload = $_POST;
 
     $score = clean_score($payload['score'] ?? 0);

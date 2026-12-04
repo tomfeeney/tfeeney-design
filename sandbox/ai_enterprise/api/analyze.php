@@ -8,13 +8,41 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   exit;
 }
 
+// --- Abuse protection: same-site requests only, per-visitor rate limit ---
+$allowedHosts = ['tfeeney-design.com', 'www.tfeeney-design.com'];
+$origin = $_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? '');
+$originHost = strtolower((string)parse_url($origin, PHP_URL_HOST));
+if (!in_array($originHost, $allowedHosts, true)) {
+  http_response_code(403);
+  echo json_encode(['error' => 'Forbidden']);
+  exit;
+}
+
+$rateWindow = 3600;  // seconds
+$rateMax = 10;       // analyses per visitor per window
+$rateFile = sys_get_temp_dir() . '/ai-enterprise-rate-' . hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? '')) . '.json';
+$now = time();
+$hits = [];
+if (is_file($rateFile)) {
+  $hits = json_decode((string)file_get_contents($rateFile), true) ?: [];
+}
+$hits = array_values(array_filter($hits, fn($t) => is_int($t) && $t > $now - $rateWindow));
+if (count($hits) >= $rateMax) {
+  http_response_code(429);
+  header('Retry-After: ' . max(1, $rateWindow - ($now - min($hits))));
+  echo json_encode(['error' => 'Too many requests. Please try again later.']);
+  exit;
+}
+$hits[] = $now;
+file_put_contents($rateFile, json_encode($hits), LOCK_EX);
+
 $apiKey = getenv('OPENAI_API_KEY');
 $model = getenv('OPENAI_MODEL') ?: 'gpt-4.1-mini';
 $maxInputChars = 120000;
 
 if (!$apiKey) {
   http_response_code(500);
-  echo json_encode(['error' => 'Missing OPENAI_API_KEY environment variable.']);
+  echo json_encode(['error' => 'Analysis service is not configured.']);
   exit;
 }
 
@@ -352,14 +380,16 @@ curl_close($ch);
 
 if ($response === false) {
   http_response_code(500);
-  echo json_encode(['error' => 'cURL request failed: '.$error]);
+  error_log('ai-enterprise cURL error: '.$error);
+  echo json_encode(['error' => 'Analysis service is unavailable.']);
   exit;
 }
 
 $data = json_decode($response, true);
 if ($status < 200 || $status >= 300) {
   http_response_code($status ?: 500);
-  echo json_encode(['error' => $data['error']['message'] ?? 'OpenAI API request failed.', 'details' => $data]);
+  error_log('ai-enterprise OpenAI error: '.json_encode($data));
+  echo json_encode(['error' => 'Analysis request failed.']);
   exit;
 }
 
@@ -376,14 +406,14 @@ if ($outputText === '' && isset($data['output']) && is_array($data['output'])) {
 
 if ($outputText === '') {
   http_response_code(502);
-  echo json_encode(['error' => 'OpenAI response did not include output text.', 'details' => $data]);
+  echo json_encode(['error' => 'Analysis returned no result.']);
   exit;
 }
 
 $analysis = json_decode($outputText, true);
 if (!is_array($analysis)) {
   http_response_code(502);
-  echo json_encode(['error' => 'OpenAI response was not valid JSON.', 'raw' => $outputText]);
+  echo json_encode(['error' => 'Analysis returned an invalid result.']);
   exit;
 }
 

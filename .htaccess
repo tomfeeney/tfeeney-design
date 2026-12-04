@@ -1,7 +1,7 @@
 # ----------------------------------------------------------------------
-# iguanaman.com security baseline
-# Upload this file to the public web root: /Portfolio/.htaccess or /htdocs/.htaccess
-# Canonical domain is https://iguanaman.com based on your current page metadata.
+# tfeeney-design.com security baseline
+# Upload this file to the public web root.
+# Canonical domain: https://tfeeney-design.com (no www).
 # ----------------------------------------------------------------------
 
 Options -Indexes
@@ -14,8 +14,8 @@ RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
 # Force non-www canonical domain.
-RewriteCond %{HTTP_HOST} ^www\.iguanaman\.com$ [NC]
-RewriteRule ^ https://iguanaman.com%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTP_HOST} ^www\.tfeeney-design\.com$ [NC]
+RewriteRule ^ https://tfeeney-design.com%{REQUEST_URI} [R=301,L]
 
 # Custom error pages.
 ErrorDocument 403 /customerrors/403.html
@@ -24,12 +24,20 @@ ErrorDocument 404 /customerrors/404.html
 # Block deployment junk, hidden files/folders, source-control folders, archives, backups, raw design files, and OS metadata.
 RedirectMatch 404 (?i)(^|/)(__MACOSX|\.git|\.svn|\.hg)(/|$)
 RedirectMatch 404 (?i)(^|/)(archived)(/|$)
-RedirectMatch 404 (?i)\.(zip|bak|backup|old|orig|save|sql|sqlite|db|log|psd|pages)$
+RedirectMatch 404 (?i)\.(zip|bak|backup|old|orig|save|sql|sqlite|db|log|psd|pages|key|docx|md|example)$
+
+# Audi case study lives in the password-protected /audi-adas/ folder.
+Redirect 301 /audi-adas.html https://tfeeney-design.com/audi-adas/
+RedirectMatch 301 ^/audi/?$ https://tfeeney-design.com/audi-adas/
+RedirectMatch 404 (?i)^/imgs/audi/(?!audi-thumb\.webp$)
+
+# Private documents: only the linked resume and UXForge design PDF are public.
+RedirectMatch 404 (?i)^/docs/(?!(?:tf-2026|UXForge-Design-Doc-v3)\.pdf$)
 RedirectMatch 404 (?i)(^|/)Thumbs\.db$
 RedirectMatch 404 (?i)(^|/)\.DS_Store$
 
 # Block sensitive file names even if uploaded accidentally.
-<FilesMatch "(^\.|composer\.(json|lock)$|package(-lock)?\.json$|yarn\.lock$|pnpm-lock\.yaml$|phpunit\.xml$|README(_PRODUCTION|_UPLOAD)?\.txt$|ASSET_MANIFEST\.txt$|REQUIRED_EXISTING_ASSETS\.txt$)">
+<FilesMatch "(^\.|^htaccess$|vercel\.json$|composer\.(json|lock)$|package(-lock)?\.json$|yarn\.lock$|pnpm-lock\.yaml$|phpunit\.xml$|README(_PRODUCTION|_UPLOAD)?\.txt$|ASSET_MANIFEST\.txt$|REQUIRED_EXISTING_ASSETS\.txt$)">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
@@ -47,7 +55,7 @@ RedirectMatch 404 (?i)(^|/)\.DS_Store$
   Header always set Cross-Origin-Opener-Policy "same-origin"
   Header always set Cross-Origin-Resource-Policy "same-origin"
 
-  # Enable after HTTPS has been tested on iguanaman.com and www.iguanaman.com.
+  # Enable after HTTPS has been tested on tfeeney-design.com and www.tfeeney-design.com.
   # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
   # Report-only CSP so you can test without breaking the portfolio or Kaiju prototype.

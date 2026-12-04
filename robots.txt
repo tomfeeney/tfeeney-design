@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /audi-adas/
+Disallow: /customerrors/
+Disallow: /sandbox/ai_enterprise/api/
+Disallow: /sandbox/kaiju/scores/
 
 Sitemap: https://tfeeney-design.com/sitemap.xml

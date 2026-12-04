@@ -1,0 +1,6 @@
+# Password protection for the confidential Audi case study.
+# Login: Guest. The password file lives outside the public site folder.
+AuthType Basic
+AuthName "Tom Feeney - Confidential Work"
+AuthUserFile /data/1001/7/6/134/7332297/user/8312733/audi.htpasswd
+Require valid-user

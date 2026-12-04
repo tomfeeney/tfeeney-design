@@ -430,6 +430,7 @@ small {
 
 #ebay p:not(.project-label),
 #maps p:not(.project-label),
+#uxforge p:not(.project-label),
 #apple p:not(.project-label),
 #audi p:not(.project-label),
 #tesla p:not(.project-label) {
@@ -1013,6 +1014,10 @@ small {
   background-image: url('../imgs/topline/topline-thumb.svg');
 }
 
+.work-thumb-uxforge {
+  background-image: url('../imgs/uxforge/uxforge-thumb.webp');
+}
+
 .work-thumb-audi {
   background-image: url('../imgs/audi/audi-thumb.webp');
 }
@@ -1035,10 +1040,6 @@ small {
 
 .work-thumb-digital {
   background-image: url('../imgs/logos/digital.svg');
-}
-
-.work-thumb-enterprise {
-  background-image: url('../imgs/ai-enterprise/bg-enterprise.webp');
 }
 
 .cs-dark {
@@ -1191,6 +1192,7 @@ small {
 .cs-parallax-intro,
 .cs-parallax-apple,
 .cs-parallax-apple-cs,
+.cs-parallax-uxforge,
 .cs-parallax-audi,
 .cs-parallax-audi-cs,
 .cs-parallax-tesla,
@@ -1249,6 +1251,7 @@ small {
 .cs-parallax-ebay,
 .cs-parallax-maps,
 .cs-parallax-apple,
+.cs-parallax-uxforge,
 .cs-parallax-audi,
 .cs-parallax-tesla {
   padding-block: clamp(4rem, 8vw, 7rem);
@@ -1274,6 +1277,10 @@ small {
 .cs-parallax-audi,
 .cs-parallax-audi-cs {
   background-image: var(--section-overlay), var(--bg-audi);
+}
+
+.cs-parallax-uxforge {
+  background-image: var(--section-overlay), var(--bg-enterprise);
 }
 
 .cs-parallax-tesla,
@@ -2663,7 +2670,6 @@ body.kaiju-arcade-overlay::after {
 .cs-parallax-digital-cs .digital-sandbox-thumb {
   width: min(100%, 560px);
   height: 360px;
-  background-image: url('../imgs/digital-sandbox/digital-sandbox-thumb.webp');
   background-position: center center;
   background-repeat: no-repeat;
   background-size: contain;
