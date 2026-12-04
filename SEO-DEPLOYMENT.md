@@ -23,6 +23,30 @@
 7. Confirm every canonical and social image URL returns HTTP 200 over HTTPS.
 8. Keep old-domain redirects active for at least one year; longer is better.
 
+## Google Analytics 4
+
+The portfolio pages load `js/analytics.js` with GA4 Measurement ID
+`G-4YZP7P70MX`. The script ignores localhost and other preview hosts. Do not
+add a second Google tag through the host or a tag manager without
+removing this one, or page views may be counted twice.
+
+After setting the real ID and deploying, check one page view and one
+`contact_click` event in GA4 Realtime or DebugView. The latter records an email
+link click, not a completed inquiry. A successful server-side inquiry submission
+records `contact_submit` without sending form details to Analytics. Verify these
+on the live domain; local
+preview intentionally sends nothing. The sandbox prototypes and error pages are
+excluded from this portfolio measurement.
+
+## Inquiry form
+
+The homepage contact form posts to `contact.php`; the host must execute PHP and
+provide a working mail transport. Before publishing the form, submit one test
+inquiry on the live domain and confirm it reaches `tom@tfeeney-design.com`.
+Set `CONTACT_SECONDARY_EMAIL` in the host's private server environment if a
+second inbox should receive a blind copy; do not put that address in HTML,
+JavaScript, or public configuration. Confirm the second copy arrives as well.
+
 ## Confidential Audi page warning
 
 The current password gate is implemented in front-end HTML/JavaScript. That hides the page visually but does **not** securely protect NDA content because the content remains in the downloaded source. Keep the `noindex` directive, but move the page behind server-side authentication or publish a sanitized public summary with no confidential assets.

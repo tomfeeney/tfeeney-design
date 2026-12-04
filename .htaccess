@@ -23,7 +23,7 @@ ErrorDocument 404 /customerrors/404.html
 
 # Block deployment junk, hidden files/folders, source-control folders, archives, backups, raw design files, and OS metadata.
 RedirectMatch 404 (?i)(^|/)(__MACOSX|\.git|\.svn|\.hg)(/|$)
-RedirectMatch 404 (?i)(^|/)(archived)(/|$)
+RedirectMatch 404 (?i)(^|/)(archived|_backup)(/|$)
 RedirectMatch 404 (?i)\.(zip|bak|backup|old|orig|save|sql|sqlite|db|log|psd|pages|key|docx|md|example)$
 
 # Audi case study lives in the password-protected /audi-adas/ folder.
@@ -59,7 +59,7 @@ RedirectMatch 404 (?i)(^|/)\.DS_Store$
   # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
   # Report-only CSP so you can test without breaking the portfolio or Kaiju prototype.
-  Header always set Content-Security-Policy-Report-Only "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self'"
+  Header always set Content-Security-Policy-Report-Only "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com"
 </IfModule>
 
 # Basic cache hygiene.
